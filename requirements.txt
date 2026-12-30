@@ -1,0 +1,6 @@
+# The desktop app uses Tk, the bundled WebView2 loader and the optional Go helper.
+# Static first frames and original animated sticker previews.
+Pillow==11.3.0
+# Development only: offline page tests and optional packaging.
+playwright==1.66.0
+pyinstaller==6.22.3

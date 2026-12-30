@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fffaf6">
+  <title>SparkMate 火花助手 · Windows 桌面版</title>
+  <meta name="description" content="在 Windows 桌面查看抖音火花进度、安排提醒和管理消息预设。查看 SparkMate 安装包、开源代码和最新公告。">
+  <link rel="icon" href="logo.svg"><link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <header class="wrap"><a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34">SparkMate</a><nav><a href="#news">公告</a><a href="#help">安装说明</a><a href="https://github.com/sunchang06/SparkMate">GitHub <span aria-hidden="true">↗</span></a></nav></header>
+  <main>
+    <section class="hero wrap">
+      <div class="intro">
+        <div class="version"><span></span>Windows 桌面版 <b id="version">v1.0.0</b></div>
+        <h1>每天的火花，<br><em>一眼就知道。</em></h1>
+        <p>查看抖音火花进度，安排定时提醒。<br>展开会话，就能接着聊。</p>
+        <div class="actions"><a id="download" class="button" href="https://github.com/sunchang06/SparkMate/releases/download/v1.0.0/SparkMate-Setup-1.0.0-x64.exe"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M0 3l8-1.1V9H0zm9.5-1.3L20 .25V9H9.5zM0 10.5h8v7.2l-8-1.1zm9.5 0H20v9.25L9.5 18z"/></svg>下载 Windows 版</a>
+          <a class="secondary" id="release" href="https://github.com/sunchang06/SparkMate/releases/latest">版本说明 ↗</a>
+        </div>
+        <div class="fine">适用于 Windows 10 / 11 x64 · MIT 开源</div>
+      </div>
+      <div class="showcase">
+        <div class="frame"><img id="preview" width="1360" height="860" src="tasks.png" alt="续火花任务和可收起的会话列表，图中为示例数据"></div>
+        <div class="switch" role="group" aria-label="切换界面预览"><button data-image="tasks" aria-pressed="true">任务与会话</button><button data-image="dashboard" aria-pressed="false">首页总览</button></div>
+      </div>
+    </section>
+    <div class="details wrap">
+      <section id="news"><h2>最新公告</h2><div id="notices"><article><time>2026-12-30</time><h3>欢迎使用 SparkMate 桌面版</h3><p>现在可以在设置里检查更新，新的版本和使用提醒也会出现在首页。</p></article></div></section>
+      <section id="help"><h2>安装与使用</h2>
+        <details open><summary>第一次安装需要准备什么？</summary><p>下载并运行安装包，按提示完成安装。在首页登录抖音，先设置消息预设，再创建任务。客户端需要 <a href="https://developer.microsoft.com/microsoft-edge/webview2/">Microsoft Edge WebView2 运行时</a>。当前安装包未签名，可在版本说明中核对 SHA-256。</p></details>
+        <details><summary>如何保留源码版的登录和任务？</summary><p>退出原程序，备份原有的 private_data 文件夹。打开开始菜单中的「SparkMate → 选择原数据目录」，选择「是」并定位到该文件夹。程序将继续使用原目录并恢复定时计划。</p></details>
+        <details><summary>电脑休眠时还会执行任务吗？</summary><p>请保持电脑唤醒、客户端运行且账号已登录。错过的时间不会补发。若状态为「待核实」，请先检查会话再决定是否重发。</p></details>
+        <details><summary>如何获取更新？</summary><p>首页有新版提醒，也可以到「设置 → 版本与更新」手动检查。请退出旧版本后运行新安装包，已有数据会保留。</p></details>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap"><span>© 2026 sunchang06 · 独立开源项目，与抖音官方无关</span><a href="https://github.com/sunchang06/SparkMate/issues">反馈问题 ↗</a></footer>
+</body>
+</html>

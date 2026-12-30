@@ -1,0 +1,262 @@
+/* Derived from the local SparkMate log proposal. Keep shell styles scoped. */
+.logpage .mainhead{height:90px;flex:none}
+.logpage .mainhead .btn{height:37px}
+.logpage .lfilters{display:flex;gap:12px;align-items:flex-end;padding:18px 21px 20px;flex:none;margin-bottom:17px}
+.logpage .lfilters .fg{display:flex;flex-direction:column;gap:8px}
+.logpage .lfilters .fg>span{font-size:13px;color:#565e6a;font-weight:500}
+.logpage .fieldv{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--btnborder);border-radius:9px;font-size:13px;gap:10px;padding:0 12px;height:39px;background:white;white-space:nowrap}
+.logpage .fieldv .ic{color:var(--sub)}
+.logpage .fieldv .date{color:var(--sub);display:flex;align-items:center;gap:9px}
+.logpage .fieldv .date b{font-weight:500;color:#2d333b}
+.logpage .fieldv .vline{height:14px}
+.logpage .lfilters .datefg{width:304px}
+.logpage .typefg{width:145px}
+.logpage .levelfg{width:124px}
+.logpage .lfilters .searchfg{flex:1}
+.logpage .searchfg .fieldv{gap:8px;color:var(--faint);justify-content:flex-start}
+.logpage .searchfg .fieldv.typed{color:var(--fg)}
+.logpage .lfilters .btn{font-size:14px;padding:0 17px}
+.logpage .clear{display:flex;align-items:center;justify-content:center;color:var(--sub);height:39px;font-size:13px;padding:0 5px}
+.logpage .lpanel{min-height:0;flex:1;display:flex;flex-direction:column}
+.logpage .ltitle{height:65px;flex:none;padding:0 22px}
+.logpage .ltitle h2{font-size:17px}
+.logpage .ltitle .sub{font-size:13px}
+.logpage .switchlog{height:18px;width:32px;border-radius:13px;display:flex;align-items:center;justify-content:flex-end;background:#fc6339;padding:2px}
+.logpage .switchlog:before{content:'';width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0001}
+.logpage .switchlog.off{justify-content:flex-start;background:#d3d8e1}
+.logpage .lswt{display:flex;gap:8px;align-items:center;font-size:13px;color:#555d69}
+.logpage .lswt.strong{color:var(--red)}
+.logpage .lcols,.logpage .litem{display:grid;grid-template-columns:3.7% 16.2% 14.6% 1fr 12% 8%;align-items:center;padding:0 22px}
+.logpage .lcols{background:#f7f8fa;height:42px;flex:none;font-size:12px;color:var(--sub);border-top:1px solid #f2f3f6;border-bottom:1px solid #f0f1f4}
+.logpage .lcols>span:last-child,.logpage .litem>.howmany{text-align:right}
+.logpage .litem{flex:1;min-height:63px;border-bottom:1px solid var(--line);position:relative}
+.logpage .litem .chv{color:#848c99}
+.logpage .litem b{font-size:14px;font-weight:600}
+.logpage .litem .ts{font-size:14px;letter-spacing:.1px;color:#343a44;font-weight:550}
+.logpage .litem .ts small{font-size:12px;display:block;font-weight:400;margin-top:4px;letter-spacing:0;color:#939aa6}
+.logpage .ltype{font-size:13px;color:#626b78;display:flex;align-items:center;gap:8px}
+.logpage .ltype .ic{color:#828a99}
+.logpage .ldesc small{display:block;color:#7c8491;font-size:12.5px;margin-top:5px}
+.logpage .ldesc .inline{gap:9px}
+.logpage .lchip{padding:2px 6px;background:#f2f4f7;color:#737c8a;display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:1.5;border-radius:5px;font-weight:500}
+.logpage .lchip.batchc{color:#df5429;background:#ffede3}
+.logpage .warnrow{background:#fffaf6;box-shadow:inset 3px 0 #ff8a53}
+.logpage .failrow{background:#fff7f4}
+.logpage .lstatus{display:flex;align-items:center;gap:6px;font-size:12px;width:max-content;border-radius:6px;padding:4px 9px;color:#657486;background:#f0f3f6}
+.logpage .lstatus:before{content:'';display:block;border-radius:50%;width:6px;height:6px;background:currentColor}
+.logpage .lstatus.success{color:#167e5c;background:#e9f7f0}
+.logpage .lstatus.failure{color:#c84627;background:#ffede7}
+.logpage .lstatus.partial{color:#ad6816;background:#fff1d8}
+.logpage .howmany{font-size:13px;color:var(--sub)}
+.logpage .lfoot{height:52px;flex:none;padding:0 22px;justify-content:space-between;display:flex;align-items:center;color:#7b8491;font-size:12px}
+.logpage .lfoot .square{width:27px;height:27px;border-radius:6px;border:1px solid #e7eaf0;display:flex;align-items:center;justify-content:center;color:#c2c8d1}
+.logpage .lfoot .square.page{color:var(--red);border-color:var(--chip);background:#fff4ed}
+.logpage .lfoot .gapless{display:flex;align-items:center;gap:7px}
+.logpage .lfoot .sort{padding:0 13px 0 0}
+.logpage .litem .chv.opened{color:var(--red)}
+.logpage .litem .chv.opened .ic{stroke-width:2.3}
+.logpage .logfocus{flex:none;min-height:0;height:78px;background:#fff7f1;box-shadow:inset 3px 0 var(--orange)}
+.logpage .nested{padding:12px 21px 16px 53px;flex:1;position:relative;min-height:0}
+.logpage .nested:before{content:'';position:absolute;left:30px;top:0;bottom:45px;width:1px;background:#e8ebef}
+.logpage .branch{border-radius:11px;border:1px solid #e6e9ee;position:relative}
+.logpage .branch:before{content:'';position:absolute;left:-24px;top:31px;width:23px;border-bottom:1px solid #e8ebef}
+.logpage .branch+.branch{margin-top:10px}
+.logpage .branchheader{height:59px;display:flex;align-items:center;gap:12px;padding:0 15px}
+.logpage .branchheader .sub{font-size:13px}
+.logpage .branchheader b{font-size:14px}
+.logpage .branchheader .avatar{width:32px;height:32px}
+.logpage .branchheader .howmany{margin-left:10px}
+.logpage .branch.open{border-color:#e0e4eb}
+.logpage .branch.open .branchheader{background:#f8f9fb;border-bottom:1px solid var(--line);border-radius:11px 11px 0 0}
+.logpage .branchbody{padding:0 15px}
+.logpage .ev{display:grid;grid-template-columns:17% 15% 1fr 14% 7%;align-items:center;border-bottom:1px solid var(--line);min-height:39px;font-size:13px}
+.logpage .ev:last-child{border-bottom:0}
+.logpage .ev .timec{font:13px Consolas;color:#738093}
+.logpage .ev .stepname{color:#65707f}
+.logpage .ev .evdetail{color:var(--red);font-size:12px;justify-self:end;display:flex;align-items:center;gap:3px}
+.logpage .ev .lstatus{padding:3px 7px}
+.logpage .ev .ic{color:#969daa}
+.logpage .ev.highlight{margin:0 -15px;padding:0 15px;background:#fff8f3}
+.logpage .ev .eventsummary{max-width:99%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.logpage .contextline{height:43px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:13px;background:#fbfbfc;border-top:1px solid var(--line);color:#7e8591}
+.logpage .hottext{font-weight:500;color:var(--red)}
+.logpage .batchroot{padding:14px 22px 14px 57px;display:flex;align-items:center;gap:14px;min-height:0;position:relative;font-size:12px;color:#737e8b;flex:none}
+.logpage .batchroot .lchip{font-size:12px}
+.logpage .stdresult{border-radius:8px;border:1px solid var(--line)}
+.logpage .leveltitle{font-size:13px;color:var(--sub);padding:12px 22px;background:var(--soft);border-bottom:1px solid var(--line)}
+.logpage .flatlist{padding:0 22px}
+.logpage .flatlist .ev{grid-template-columns:16% 15% 1fr 13% 6%;height:56px}
+.logpage .flatlist .evtop{height:41px;min-height:41px;font-size:12px;color:#717a87;background:#f8f9fb;margin:0 -22px;padding:0 22px}
+.logpage .flatlist .ev .timec{font-size:13px}
+.logpage .flatlist .ev.highlight{margin:0 -22px;padding:0 22px}
+.logpage .flatlist .ev .eventsummary{font-size:14px}
+.logpage .match{background:#ffebcb;color:#ac531c;padding:1px 3px;border-radius:4px}
+.logpage .flatlist .ev.highlight .eventsummary{font-weight:500}
+.logpage .detailtray{position:absolute;z-index:3;inset:0 0 0 auto;width:554px;border-radius:19px 0 0 19px;background:white;box-shadow:-10px 0 65px #1116221c;display:flex;flex-direction:column;overflow:hidden}
+.logpage .dimback{position:absolute;inset:0;background:#22283438;z-index:2}
+.logpage .dhead{padding:21px 25px 17px;border-bottom:1px solid var(--border)}
+.logpage .dhead h2{font-size:20px}
+.logpage .dhead .sub{margin-top:6px;font-size:12px}
+.logpage .dblock{padding:17px 25px 0}
+.logpage .errbox{padding:14px 15px 12px;border:1px solid #ffe3cf;border-radius:11px;background:#fff8ef}
+.logpage .errbox b{font-size:15px}
+.logpage .errbox p{font-size:13px;color:#886043;line-height:1.75;margin-top:6px}
+.logpage .dtitle{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.logpage .dtitle .ic{color:var(--faint)}
+.logpage .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.logpage .datum{font-size:13px;display:flex;align-items:center;gap:10px;min-width:0}
+.logpage .datum>span:first-child{color:#88909e;min-width:53px}
+.logpage .datum>span:last-child{color:#29303b;font-weight:500}
+.logpage .mono{font-family:Consolas,monospace;font-size:13px}
+.logpage .ddiv{border-top:1px solid var(--line);margin:15px 25px 0}
+.logpage .dmsg{display:grid;align-items:center;grid-template-columns:27px 1fr 82px 83px;min-height:34px;font-size:13px}
+.logpage .dmsg .lstatus{justify-self:end}
+.logpage .dmsg .idx2{color:#a0a8b5;font:12px Consolas}
+.logpage .dmsg .mtime{font:12px Consolas;color:#697481}
+.logpage .dmsg .lstatus{padding:2px 7px}
+.logpage .dmsg .msghint{font-size:12px;color:#737c8b}
+.logpage .dmsgtable{padding:6px 13px;border-radius:10px;background:#f8f9fb}
+.logpage .dtrace{display:flex;align-items:center;gap:13px;font-size:12.5px;height:30px}
+.logpage .dtrace .mono{color:#798390}
+.logpage .dtrace .lc{width:7px;height:7px;border-radius:50%;background:#b4bfce;position:relative}
+.logpage .dtrace:not(:last-child) .lc:after{content:'';width:1px;height:23px;position:absolute;left:3px;top:7px;background:#e2e6eb}
+.logpage .dtrace.warn .lc{background:#e98c34}
+.logpage .dtrace.warn{color:#a25a17}
+.logpage .df{margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding:14px 25px 18px;border-top:1px solid var(--border)}
+.logpage .df .btn{height:36px}
+.logpage .dtrace .lc.green{background:#25ac80}
+.logpage .dtrace .last{margin-left:auto;color:var(--sub)}
+.logpage .lpanel .sublabel{font-size:12px;color:#858c9a}
+.logpage .repeated .ev{height:47px}
+.logpage .repeated .branchbody{padding:0 19px}
+.logpage .rdeck{padding:17px 21px 0 56px;height:82px;color:var(--sub);font-size:13px;display:flex;align-items:flex-start;gap:34px}
+.logpage .rdeck span{display:flex;gap:5px;flex-direction:column}
+.logpage .rdeck b{color:var(--fg);font-size:15px;font-weight:600}
+.logpage .rdeck .rsep{height:38px;width:1px;background:#eceef3;margin:5px 5px 0 0}
+.logpage .rfooter{font-size:12px;color:#7b8390;height:52px;display:flex;align-items:center;justify-content:center;gap:6px}
+.logpage .rfooter .ic{color:var(--red)}
+.logpage .plaincheck{height:28px;font:12px Consolas;color:#89919c;display:flex;align-items:center}
+.logpage .highlight .lstatus.partial{background:#ffead2}
+.logpage .logheadnote{font-size:12px;color:#87909d}
+.logpage .plainlink{display:flex;align-items:center;color:var(--red);font-weight:500;font-size:13px;gap:5px}
+.logpage .mainhead .running{gap:8px}
+.logpage .lswt .ic{stroke-width:1.7}
+.logpage{flex:1;min-width:0;min-height:410px;display:flex;flex-direction:column;position:relative;font-variant-numeric:tabular-nums}
+.logpage button:not(.btn){font-family:inherit;cursor:pointer;border:0;background:transparent;padding:0;color:inherit;text-align:inherit}
+.logpage button:disabled{opacity:.46;cursor:default}
+.logpage button:not(.btn):focus-visible,.logpage [tabindex="0"]:focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
+.logpage .lfilters{position:relative;overflow:visible;z-index:2}
+.logpage .lfilters .fg{min-width:0}
+.logpage .lfilters .fieldv{font:13px var(--font);text-align:left;color:var(--fg);min-width:0;width:100%;padding:0 11px}
+.logpage .lfilters button.fieldv{border:1px solid var(--btnborder);background:var(--paper)}
+.logpage .lfilters .fieldv:focus-within,.logpage .lfilters button.fieldv:hover{border-color:#fc9e81;box-shadow:0 0 0 3px #fc633912}
+.logpage .lfilters .fieldv .date{gap:8px;overflow:hidden;text-overflow:ellipsis}
+.logpage .lfilters .datefg{width:clamp(235px,27%,305px)}
+.logpage .lfilters .typefg{width:clamp(105px,13%,145px)}
+.logpage .lfilters .levelfg{width:clamp(102px,12%,130px)}
+.logpage .lfilters .searchfg{min-width:126px}
+.logpage .lfilters .searchfg input,.logpage select{border:0;background:transparent;outline:none;font:inherit;color:inherit;min-width:0}
+.logpage .lfilters .searchfg input{width:100%}
+.logpage .lfilters .searchfg input::placeholder{color:var(--faint)}
+.logpage .lfilters select{appearance:none;position:absolute;inset:0;padding:0 26px 0 11px;width:100%;cursor:pointer}
+.logpage .lfilters .lsel{position:relative;justify-content:flex-end}
+.logpage .lsel svg{pointer-events:none}
+.logpage .lfilters .clear{font-size:13px;padding:0 5px;color:var(--sub)}
+.logpage .ldatepop{position:absolute;top:calc(100% - 12px);left:20px;max-width:calc(100% - 40px);width:360px;border-radius:14px;background:#fff;padding:18px;box-shadow:0 12px 36px #17232e1c;border:1px solid var(--border)}
+.logpage .ldatepop label{display:grid;grid-template-columns:42px 1fr;align-items:center;gap:8px;font-size:13px;margin-top:12px}
+.logpage .ldatepop input{padding:9px 8px;border:1px solid var(--border);font-family:inherit;border-radius:7px;min-width:0}
+.logpage .ldatepop .btn{height:32px;padding:0 12px;font-size:13px}
+.logpage .ldatepop .end{justify-content:flex-end;margin-top:16px}
+.logpage .ldatepop .range-error{color:#bf3d23;font-size:12px}
+.logpage .lpanel{overflow:hidden}
+.logpage .lswt{font-size:13px;color:#555d69!important;white-space:nowrap}
+.logpage .lcols{font-size:13px;min-height:42px}
+.logpage .lcols.lflat{grid-template-columns:0 17% 15% minmax(0,1fr) 13% 8%}
+.logpage .lcols button:not(.btn){font:inherit}
+.logpage .lcols,.logpage .litem{grid-template-columns:3.8% 15.8% 14.8% minmax(0,1fr) 11.8% 8.8%;padding:0 22px}
+.logpage .logbody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d7dbe2 transparent}
+.logpage .litem{height:75px;min-height:67px;cursor:pointer}
+.logpage .litem:hover,.logpage .ev:not(.evtop):hover,.logpage .branchheader:hover{background:#fff8f4}
+.logpage .litem .ts{white-space:nowrap}
+.logpage .litem .ts small{color:#7f8794}
+.logpage .litem .ldesc{min-width:0;padding-right:19px}
+.logpage .litem small,.logpage .litem b,.logpage .branchheader .sub,.logpage .branchheader b,.logpage .ltype,.logpage .stepname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logpage .litem .ldesc small{font-size:13px}
+.logpage .litem .lchip{flex:none}
+.logpage .logfocus{height:72px}
+.logpage .branchheader{height:51px;cursor:pointer}
+.logpage .branchheader .howmany,.logpage .branchheader .lstatus,.logpage .branchheader .avatar,.logpage .branchheader .vline{flex:none}
+.logpage .branchheader b{max-width:28%;flex:none}
+.logpage .branch:before{top:25px}
+.logpage .nested:before{bottom:32px}
+.logpage .flatlist .ev,.logpage .ev{grid-template-columns:17% 15% minmax(0,1fr) 13% 8%}
+.logpage .repeated .ev{height:41px}
+.logpage .ev:not(.evtop){cursor:pointer}
+.logpage .ev .eventsummary{padding-right:12px}
+.logpage .ev .stepname{padding-right:6px}
+.logpage .lfoot{border-top:1px solid var(--line);gap:12px}
+.logpage .lfoot .square{border:1px solid var(--border);color:var(--sub);min-width:28px;width:auto;padding:0 6px}
+.logpage .lfoot .sort{cursor:pointer;padding-right:3px}
+.logpage .lfoot .square.page{color:var(--red);background:#fff4ed;border-color:var(--chip)}
+.logpage .lfoot .gapless{flex:none}
+.logpage .lfoot .lcaption{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logpage .rdeck{padding-left:47px;gap:clamp(16px,2.6vw,36px)}
+.logpage .rfooter{width:100%;font-size:13px!important;color:var(--red)!important}
+.logpage .detailtray{position:fixed;z-index:51;max-width:94vw;width:554px}
+.logpage .dimback{position:fixed;z-index:50}
+.logpage .dhead{padding:21px 25px 17px;flex:none}
+.logpage .dhead .dim{height:28px;width:28px;border-radius:8px;color:var(--sub)}
+.logpage .dhead .dim:hover{background:var(--soft)}
+.logpage .dscroll{min-height:0;overflow:auto;padding-bottom:20px;overscroll-behavior:contain;scrollbar-width:thin}
+.logpage .errbox.pass{background:var(--soft);border-color:var(--line)}
+.logpage .errbox.pass p{color:var(--sub)}
+.logpage .errbox.warn b{color:#aa601b}
+.logpage .errbox,.logpage .dtrace,.logpage .dmsg,.logpage .datum{overflow-wrap:anywhere;white-space:pre-wrap}
+.logpage .datum>span:first-child{flex:none}
+.logpage .datum .avatar{display:inline-flex;vertical-align:middle;margin-right:7px}
+.logpage .dgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.logpage .datum .mono{font-size:12px}
+.logpage .dmsg{grid-template-columns:27px minmax(0,1fr) 74px 80px;padding:4px 0}
+.logpage .dmsg .msghint{padding-right:8px}
+.logpage .dtrace{min-height:30px;height:auto;padding:4px 0}
+.logpage .dtrace .lc,.logpage .dtrace .mono{flex:none}
+.logpage .dtrace .lc:after{display:none}
+.logpage .df{flex:none;gap:8px}
+.logpage .df .btn{padding:0 12px}
+.logpage .lempty{height:100%;min-height:100px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;color:var(--sub)}
+.logpage .lempty b{font-size:15px;color:var(--fg)}
+.logpage .lempty svg{color:#a9b0be}
+.logpage .lcols button:hover,.logpage button.lswt:hover,.logpage button.clear:hover{color:var(--red)!important}
+.logpage .ltitle .inline,.logpage .lfoot,.logpage .branchheader{white-space:nowrap}
+.logpage .lsel:focus-within,.logpage .lfilters .fieldv:focus-visible{outline:none}
+.logpage .multi-day .ts,.logpage .multi-day .ts small,.logpage .multi-day .timec{font-size:12px}
+@media(max-width:1230px){
+ .logpage .lfilters{gap:9px;padding:16px}
+ .logpage .lfilters .btn{padding:0 13px}
+ .logpage .ltitle,.logpage .litem,.logpage .lcols,.logpage .lfoot{padding-left:16px;padding-right:16px}
+ .logpage .ltitle .g20{gap:12px}
+ .logpage .nested{padding-left:41px;padding-right:15px}
+ .logpage .nested:before{left:18px}
+ .logpage .ev .timec{font-size:12px}
+}
+@media(max-width:1110px){
+ .logpage .lfilters{display:grid;grid-template-columns:minmax(235px,1.7fr) minmax(115px,1fr) minmax(105px,1fr) auto auto;gap:10px}
+ .logpage .lfilters .fg{width:auto}
+ .logpage .lfilters .datefg{grid-column:1/3}
+ .logpage .lfilters .levelfg{grid-column:4/6;min-width:116px}
+ .logpage .lfilters .searchfg{grid-column:1/4}
+ .logpage .lfilters .searchfg>span{display:none}
+ .logpage .ltitle .inline{gap:9px}
+ .logpage .lswt{font-size:12px;gap:5px}
+ .logpage .ltitle .sub{font-size:12px}
+ .logpage .lcols,.logpage .litem{grid-template-columns:4% 16% 15% minmax(0,1fr) 14% 10%}
+ .logpage .ltype{font-size:12px;gap:4px}
+ .logpage .rdeck{padding-left:24px;gap:15px}
+}
+@media(max-height:760px){
+ .logpage .mainhead{height:72px}
+ .logpage .ltitle{height:53px}
+ .logpage .lfilters{padding-top:12px;padding-bottom:13px;margin-bottom:12px}
+ .logpage .litem{height:67px}
+ .logpage .lfoot{height:44px}
+}

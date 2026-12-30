@@ -1,0 +1,15 @@
+{
+  "version": "1.0.0",
+  "title": "SparkMate 桌面版正式发布",
+  "date": "2026-12-30",
+  "notes": "首个 Windows 安装版，支持火花进度同步、消息预设、会话缓存与公告。",
+  "url": "https://github.com/sunchang06/SparkMate/releases/tag/v1.0.0",
+  "notices": [
+    {
+      "id": "desktop-1-0",
+      "title": "欢迎使用 SparkMate 桌面版",
+      "date": "2026-12-30",
+      "body": "现在可以在设置里检查更新，新的版本和使用提醒也会出现在首页。\n\n定时任务按本机时间执行。请保持电脑开机、助手运行，并确认抖音账号已登录。"
+    }
+  ]
+}

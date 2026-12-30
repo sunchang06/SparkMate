@@ -1,0 +1,39 @@
+'use strict';
+const glyphs = {"home":"<path d=\"m3 9 9-7 9 7v10a2 2 0 0 1-2 2h-5v-7h-4v7H5a2 2 0 0 1-2-2Z\"/>","flame":"<path d=\"M12 2c1 4-5 7-4 10 0-2-1-3-2-4-1 3-3 5-2 8a8.3 8.3 0 0 0 16-1c0-6-4-11-8-13Z\"/><path d=\"M12 13c-2 3-3 3-3 5a3 3 0 0 0 6 0q0-2-3-5Z\"/>","chat":"<path d=\"M20.5 13.8A5.2 5.2 0 0 1 15.3 19H10l-6 3v-6a6 6 0 0 1-1-3.3V9a5.5 5.5 0 0 1 5.5-5.5h6.7a5.3 5.3 0 0 1 5.3 5.3Z\"/><path d=\"M7.6 11h.1m4.1 0h.1m4.1 0h.1\" stroke-width=\"2.8\"/>","note":"<rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"3\"/><path d=\"M8 8h8M8 12h8M8 16h4\"/>","logs":"<path d=\"M4 6v5h5M4 11a8.6 8.6 0 1 1 1 5M12 7v5l3 2\"/>","settings":"<path d=\"m9.6 3 .5-1h3.8l.7 2.8a8 8 0 0 1 2.4 1.4l2.7-.8 1.9 3.3-2 2.1a6.5 6.5 0 0 1 0 2.6l2 2-1.9 3.3-2.8-.8a7 7 0 0 1-2.2 1.3l-.8 2.8h-3.8l-.8-2.8A7 7 0 0 1 7 17.9l-2.7.8-1.9-3.3 2-2a7 7 0 0 1 0-2.7l-2-2 1.9-3.3 2.7.8a8 8 0 0 1 2.4-1.4Z\"/><circle cx=\"12\" cy=\"12\" r=\"3.4\"/>","check":"<path d=\"m5 12 5 5 9-10\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 6.7V12l3.8 2.2\"/>","done":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12 2.6 2.6L16 9\"/>","alert":"<path d=\"m10 4-8 14a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3L14 4a2.3 2.3 0 0 0-4 0ZM12 9v5m0 3h.01\"/>","refresh":"<path d=\"M20 4v6h-6M4 20v-6h6M20 10a8.1 8.1 0 0 0-15-2m-1 6a8.1 8.1 0 0 0 15 2\"/>","right":"<path d=\"m9 6 6 6-6 6\"/>","down":"<path d=\"m6 9 6 6 6-6\"/>","arrow":"<path d=\"M4 12h16m-6-6 6 6-6 6\"/>","plus":"<path d=\"M12 4v16M4 12h16\"/>","more":"<path stroke-width=\"3\" d=\"M5 12h.01M12 12h.01M19 12h.01\"/>","search":"<circle cx=\"10.5\" cy=\"10.5\" r=\"6.8\"/><path d=\"m16 16 5 5\"/>","filter":"<path d=\"M3 7h3m5 0h10M3 17h9m5 0h4\"/><circle cx=\"8.5\" cy=\"7\" r=\"2.5\"/><circle cx=\"14.5\" cy=\"17\" r=\"2.5\"/>","close":"<path d=\"m6 6 12 12M6 18 18 6\"/>","calendar":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2\"/>","stop":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M10 9v6m4-6v6\"/>","edit":"<path d=\"m4 16 12-12c2.4-2.4 6.4 1.6 4 4L8 20l-5 1ZM14 6l4 4\"/>","bolt":"<path d=\"M14 2 4 14h7l-1 8 10-12h-7Z\"/>","bell":"<path d=\"M18 10a6 6 0 1 0-12 0c0 3-1 5-3 7h18q-3-3-3-7Zm-8 10q2 1.8 4 0\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5M12 7.8h.01\"/>","user":"<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2\"/>","sort":"<path d=\"M11 19V5m-5 5 5-5 5 5\"/>","back":"<path d=\"m15 5-7 7 7 7\"/>","panel":"<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M14.5 4v16m-5-11-3 3 3 3\"/>","shut":"<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M13 4v16m3-11 2 3-2 3\"/>","pin":"<path d=\"m14 3 7 7-3 .7-4 4-.4 4L5 10l4-.5 4-4ZM10 14l-7 7\"/>","smile":"<circle cx=\"12\" cy=\"12\" r=\"9.4\"/><path d=\"M8 13.8Q12 19 16 13.8M9 9.4h.1m5.9 0h.1\"/>","img":"<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"m4 18 6-6 4 4 3-3 4 4\"/><circle cx=\"15.4\" cy=\"9\" r=\"1.2\"/>","heart":"<path d=\"M12 21 3.7 12.6C-1 6.9 6-1 12 6c6-7 13 1 8.3 6.6Z\"/>","send":"<path d=\"m3 4 18 8-18 8 2-8ZM5 12h9\"/>","expand":"<path d=\"M14 4h6v6M4 14v6h6M20 4l-7 7m-2 2-7 7\"/>","dash":"<path d=\"M4 12h16\"/>","half":"<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"4\"/><path d=\"M10 4v16M6.6 9h.1M6.6 12h.1\"/>","sliders":"<path d=\"M3 6h4m4 0h10M3 12h12m4 0h2M3 18h4m4 0h10\"/><circle cx=\"9\" cy=\"6\" r=\"2\"/><circle cx=\"17\" cy=\"12\" r=\"2\"/><circle cx=\"9\" cy=\"18\" r=\"2\"/>","adduser":"<path d=\"M3 21v-3c0-3 2-4 6-4s6 1 6 4v3M16 9h6M19 6v6\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","bag":"<path d=\"M2 8V6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z\"/>","grid":"<rect x=\"3\" y=\"3\" width=\"7.2\" height=\"7.2\" rx=\"1.6\"/><rect x=\"13.8\" y=\"3\" width=\"7.2\" height=\"7.2\" rx=\"1.6\"/><rect x=\"3\" y=\"13.8\" width=\"7.2\" height=\"7.2\" rx=\"1.6\"/><rect x=\"13.8\" y=\"13.8\" width=\"7.2\" height=\"7.2\" rx=\"1.6\"/>","list":"<path d=\"M8 5h13M8 12h13M8 19h13\"/><path d=\"M3 5h.1M3 12h.1M3 19h.1\" stroke-width=\"3\"/>","star":"<path d=\"m12 2.3 3 6 6.7 1-4.9 4.8 1.2 6.6-6-3.1-6 3.1 1.2-6.6-4.9-4.8 6.7-1Z\"/>","drag":"<path d=\"M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01\" stroke-width=\"3.2\"/>","text":"<path d=\"M4 7V4h16v3M12 4v16m-4 0h8\"/>","copy":"<rect x=\"9\" y=\"9\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M15 6V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1\"/>","bin":"<path d=\"M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7\"/>","link":"<path d=\"M13 3h8v8M21 3 10 14M10 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5\"/>","file":"<path d=\"M6 3h8l5 5v11q0 2-2 2H6q-2 0-2-2V5q0-2 2-2ZM14 3v6h5M8 13h7m-7 4h5\"/>","download":"<path d=\"M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3\"/>","layers":"<path d=\"m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5\"/>","repeat":"<path d=\"M4 11V8a3 3 0 0 1 3-3h13m-3-3 3 3-3 3M20 13v3a3 3 0 0 1-3 3H4m3 3-3-3 3-3\"/>","fold":"<path d=\"M5 9h14M5 15h14M9 3l3 3 3-3M9 21l3-3 3 3\"/>","unfold":"<path d=\"M5 9h14M5 15h14M9 6l3-3 3 3M9 18l3 3 3-3\"/>","terminal":"<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"3\"/><path d=\"m6 9 3 3-3 3m6 0h5\"/>"};
+Object.assign(glyphs, {
+  fire:glyphs.flame, message:glyphs.chat, left:glyphs.back,
+  up:'<path d="m6 15 6-6 6 6"/>',
+  users:'<circle cx="9" cy="8" r="3.6"/><path d="M2.5 20v-1.8a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4V20M15 4.6a3.6 3.6 0 0 1 0 6.9M17.5 14.4a4 4 0 0 1 4 4V20"/>',
+  shield:'<path d="M12 2.5c2.5 1.9 5.5 3 8 3.4v5.4c0 4.7-3.5 8.1-8 10.2-4.5-2.1-8-5.5-8-10.2V5.9c2.5-.4 5.5-1.5 8-3.4Z"/><path d="m8.7 11.9 2.3 2.3 4.5-4.6"/>',
+  power:'<path d="M12 2.5V12M6.5 5.9a8.5 8.5 0 1 0 11 0"/>'
+});
+const I = (n,size=18,cl='')=>'<svg class="ic '+cl+'" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(glyphs[n]||'')+'</svg>';
+const mark = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\">\n  <rect x=\"0\" y=\"0\" width=\"256\" height=\"256\" rx=\"59\" fill=\"#FF592D\"/>\n  <g fill=\"#FFFDF5\"><path d=\"M109 36A79 79 0 0 1 109 148L55 202A79 79 0 0 1 55 90Z M168 78A79 79 0 0 1 168 190L136 222A79 79 0 0 1 136 110Z\"/></g>\n</svg>";
+const flame = "<svg aria-hidden=\"true\" width=\"16\" height=\"18\" viewBox=\"0 0 20 22\"><path fill=\"currentColor\" d=\"M10 0C19 6 21 16 14 20 8 24-2 18 2 10L5 6Q5 9 7 10Q12 5 10 0Z\"/><path fill=\"#FFCE6B\" d=\"M11 11C10 15 5 15 7 19S17 20 11 11Z\"/></svg>";
+let directory = new Map();
+function isRecoveringStreak(value) {
+  return /重燃|恢复中|可恢复|复燃/.test(value) && !/已恢复|已重燃|已复燃/.test(value);
+}
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function send(action,payload={}) {
+  window.chrome.webview.postMessage({key:bridgeKey,action,payload});
+}
+function avatar(name,size=36) {
+  const raw=directory.get(name)?.avatar || '';
+  const css='width:'+Number(size)+'px;height:'+Number(size)+'px;';
+  if(typeof raw==='string' && raw.length<100000 && /^(?:data:image\/(?:png|webp|jpeg);base64,)?[a-zA-Z0-9+/]+=*$/.test(raw))
+    return '<img alt="" class="avatar" style="'+css+'" src="'+(raw.startsWith('data:')?raw:'data:image/png;base64,'+raw)+'">';
+  const n=String(name||'？');
+  return '<span class="avatar letter l'+(n.codePointAt(0)%5)+'" style="'+css+'font-size:'+Math.round(size*.39)+'px">'+esc(Array.from(n)[0])+'</span>';
+}
+let toastTimeout;
+function toast(text) {
+  const el=document.getElementById('toast');
+  el.textContent=text;
+  el.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout=setTimeout(()=>el.classList.remove('show'),3900);
+}
+Object.assign(window,{I,esc,send,avatar,toast});
