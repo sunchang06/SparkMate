@@ -1,7 +1,28 @@
 """Expose only Douyin's own sign-in panel. No login data passes through Tk."""
 import tkinter as tk
 from accounts import PROBE
-from task_ui import BG, PAPER, FONT, INK, MUTED, button
+
+BG = '#F3F6F8'
+INK = '#162F3E'
+MUTED = '#607582'
+ACCENT = '#087F73'
+PAPER = '#FFFFFF'
+FONT = 'Microsoft YaHei UI'
+
+
+def button(parent, text, command, primary=False, *, side='left', padx=12, danger=False):
+    base = ACCENT if primary else ('#FBECEB' if danger else PAPER)
+    fg = PAPER if primary else ('#A13934' if danger else '#274753')
+    hover = '#066B62' if primary else ('#F8DCDA' if danger else '#E1F1EE')
+    control = tk.Button(parent, text=text, command=command, relief='flat', borderwidth=0,
+                        bg=base, fg=fg, activebackground=hover, activeforeground=fg,
+                        disabledforeground='#9DACB4', cursor='hand2', padx=padx, pady=6,
+                        font=(FONT, 10, 'bold' if primary else 'normal'), takefocus=True)
+    control.pack(side=side, padx=4)
+    control.bind('<Enter>', lambda e: control.configure(bg=hover) if control['state']=='normal' else None)
+    control.bind('<Leave>', lambda e: control.configure(bg=base) if control['state']!='disabled' else None)
+    return control
+
 
 # Hide page siblings only during sign-in. Keep the site's controls and login
 # challenges intact. Never read form values, QR images, cookies or storage.

@@ -1,10 +1,16 @@
 {
-  "version": "1.0.0",
-  "title": "SparkMate 桌面版正式发布",
+  "version": "1.0.1",
+  "title": "安装位置和桌面快捷方式由你选择",
   "date": "2026-12-30",
-  "notes": "首个 Windows 安装版，支持火花进度同步、消息预设、会话缓存与公告。",
-  "url": "https://github.com/sunchang06/SparkMate/releases/tag/v1.0.0",
+  "notes": "安装向导支持自定义安装路径，可勾选是否创建桌面快捷方式。桌面和开始菜单统一使用橙色火花图标。升级会保留本机任务与登录资料。",
+  "url": "https://github.com/sunchang06/SparkMate/releases/tag/v1.0.1",
   "notices": [
+    {
+      "id": "installer-options-1-0-1",
+      "title": "新版安装向导支持自选目录和桌面快捷方式",
+      "date": "2026-12-30",
+      "body": "退出正在运行的火花助手，再运行 1.0.1 安装包。可以选择安装目录，并在安装选项中勾选或取消桌面快捷方式。已安装的用户默认沿用原目录。"
+    },
     {
       "id": "desktop-1-0",
       "title": "欢迎使用 SparkMate 桌面版",

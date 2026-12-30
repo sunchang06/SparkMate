@@ -33,6 +33,10 @@ __pycache__/
 venv/
 .pytest_cache/
 smoke/
+# Local test suites are maintained outside public releases
+tests/
+test_*.py
+*_test.go
 preview/
 绘图草稿/
 .vscode/

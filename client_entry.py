@@ -103,7 +103,7 @@ def self_test():
             app.close(True)
 
 
-def run():
+def run(source_dir=None):
     if '--self-test' in sys.argv:
         try:
             return self_test()
@@ -120,7 +120,7 @@ def run():
             ctypes.windll.user32.MessageBoxW(None, '火花助手已在运行。切换数据目录前请先退出。', 'SparkMate', 64)
             return 0
         base = Path(os.environ['LOCALAPPDATA']) / 'SparkMate'
-        home = profile(base, '--select-profile' in sys.argv)
+        home = source_dir if source_dir is not None else profile(base, '--select-profile' in sys.argv)
         if home is not None:
             launch(home)
         return 0

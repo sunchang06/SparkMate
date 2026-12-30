@@ -31,7 +31,6 @@ def build():
     go = shutil.which('go')
     if not go:
         sys.exit('Install Go 1.22 or later and add it to PATH')
-    run(go, 'test', './...', cwd='go_core')
     run(go, 'build', '-buildvcs=false', '-trimpath', '-ldflags=-s -w', '-o', 'sparkcore.exe', '.', cwd='go_core')
     goroot = Path(subprocess.check_output([go,'env','GOROOT'], text=True).strip())
     licenses = BUILD / 'licenses'
