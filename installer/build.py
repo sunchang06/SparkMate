@@ -32,6 +32,8 @@ def build():
     if not go:
         sys.exit('Install Go 1.22 or later and add it to PATH')
     run(go, 'build', '-buildvcs=false', '-trimpath', '-ldflags=-s -w', '-o', 'sparkcore.exe', '.', cwd='go_core')
+    run(go, 'build', '-buildvcs=false', '-trimpath', '-ldflags=-s -w -H=windowsgui',
+        '-o', 'sparkupdate.exe', './cmd/sparkupdate', cwd='go_core')
     goroot = Path(subprocess.check_output([go,'env','GOROOT'], text=True).strip())
     licenses = BUILD / 'licenses'
     licenses.mkdir(exist_ok=True, parents=True)
@@ -43,6 +45,7 @@ def build():
     assets = [(p,'ui') for p in sorted(Path('ui').iterdir()) if p.suffix in {'.js','.css','.ico'}]
     assets.extend((Path('webview') / f,'webview') for f in ('WebView2Loader.dll','LICENSE.txt','NOTICE.txt'))
     assets.extend([(Path('go_core/sparkcore.exe'),'go_core'),(BUNDLED,'docs'),(Path('LICENSE'),'.')])
+    assets.append((Path('go_core/sparkupdate.exe'), 'go_core'))
     assets.extend((licenses/f,'licenses') for f in notices)
     opts = []
     for src,dest in assets:

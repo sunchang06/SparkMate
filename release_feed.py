@@ -1,4 +1,4 @@
-"""Small public JSON feed. Only retrieve metadata, never install remote code."""
+"""Text-only public release feed. Executable downloads have a separate trust path."""
 from datetime import date, datetime
 import hashlib
 import json
@@ -8,7 +8,7 @@ import threading
 from urllib.parse import urlsplit
 from urllib.request import Request, HTTPRedirectHandler, build_opener
 
-VERSION = '1.0.2'
+VERSION = '1.1.0'
 DEFAULT_SOURCE = 'https://sunchang06.github.io/SparkMate/feed.json'
 BUNDLED = Path(__file__).resolve().parent/'docs'/'feed.json'
 LIMIT = 128 * 1024
@@ -65,6 +65,15 @@ def clean_feed(body):
     data=dict(version=version,title=field(body,'title',96,True),notes=field(body,'notes',4000,True),
               url=url,date=field(body,'date',10,True),notices=[])
     if data['date']:date.fromisoformat(data['date'])
+    groups=body.get('changes',[])
+    if not isinstance(groups,list) or len(groups)>12:raise ValueError('changes')
+    data['changes']=[]
+    for group in groups:
+        if not isinstance(group,dict):raise ValueError('change group')
+        items=group.get('items')
+        if not isinstance(items,list) or not 1<=len(items)<=30:raise ValueError('items')
+        data['changes'].append(dict(title=field(group,'title',32),
+            items=[field({'item':item},'item',500) for item in items]))
     rows=body.get('notices',[])
     if not isinstance(rows,list) or len(rows)>40:raise ValueError('notices')
     ids=set()
@@ -121,7 +130,7 @@ class ReleaseFeed:
             notices=[dict(n,read=notice_key(n) in self.read) for n in p['notices']]
             update=None
             if version_tuple(p['version'])>version_tuple(VERSION):
-                update={k:p[k] for k in ('version','title','notes','url','date')}
+                update={k:p[k] for k in ('version','title','notes','url','date','changes')}
                 update['ignored']=p['version']==self.ignored
             status=('未配置更新源' if not self.source else '检查失败，保留本机信息' if self.error else
                     '发现新版本' if update else '已是最新版本' if self.checked else '尚未检查')

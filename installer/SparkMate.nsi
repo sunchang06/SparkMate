@@ -70,6 +70,11 @@ Function .onInit
     ${GetOptions} $R0 "/EXTRACT" $R1
     ${IfNot} ${Errors}
       StrCpy $ExtractOnly 1
+      ClearErrors
+      ${GetOptions} $R0 "/WITHUNINSTALLER" $R1
+      ${IfNot} ${Errors}
+        StrCpy $ExtractOnly 2
+      ${EndIf}
       Return
     ${EndIf}
   ${EndIf}
@@ -217,19 +222,25 @@ Section "SparkMate"
   ${EndIf}
   ClearErrors
   SetOutPath "$INSTDIR"
-  GetTempFileName $0 "$INSTDIR"
   ${If} ${Errors}
     MessageBox MB_ICONSTOP|MB_OK "无法写入所选目录，请选择当前用户可写的文件夹。" /SD IDOK
     SetErrorLevel 4
     Abort
   ${EndIf}
-  Delete "$0"
   SetOverwrite on
+  ClearErrors
   File /r "..\dist\SparkMate\*.*"
+  ${If} ${Errors}
+    SetErrorLevel 5
+    Abort
+  ${EndIf}
   ${If} $ExtractOnly == 1
     Return
   ${EndIf}
   WriteUninstaller "$INSTDIR\Uninstall.exe"
+  ${If} $ExtractOnly == 2
+    Return
+  ${EndIf}
   CreateDirectory "${STATE_DIR}"
   FileOpen $0 "${LOCATION_FILE}" w
   FileWriteUTF16LE $0 "$INSTDIR"

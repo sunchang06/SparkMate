@@ -1,6 +1,6 @@
 """Windows desktop coordinator: local UI, isolated platform profile and a single browser worker."""
 from collections import deque, Counter
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 import os
 from pathlib import Path
 import queue
@@ -35,6 +35,7 @@ import presets
 import sticker_catalog
 import task_service as svc
 from release_feed import ReleaseFeed, VERSION
+from update_install import Updater, after_restart
 
 
 class Desktop:
@@ -77,6 +78,10 @@ class Desktop:
         self.active=None
         self.cancel=threading.Event()
         self.results=queue.SimpleQueue()
+        self.updater=Updater(self.results,offline,self.home)
+        self.manual_check=0
+        self.restart_checked=offline
+        self.quit_after_download=False
         self.group_photos=GroupPhotos(self.results)
         self.pending_photos={}
         self.waiting=deque()
@@ -147,6 +152,9 @@ class Desktop:
         fresh=bool(self.catalog.get('fresh') and time.time()-self.catalog.get('synced',0)<sticker_media.CATALOG_TTL)
         catalog=dict(self.catalog,fresh=fresh)
         release=dict(self.feed.snapshot(),busy=self.release_busy) if hasattr(self,'feed') else None
+        if release and hasattr(self,'updater'):
+            release.update(install=self.updater.snapshot(release['source']),manual=self.manual_check,
+                           canPrompt=not self.offline and not self.login.visible and not self.chat)
         return dict(jobs=svc.schedule(self.db),trend=svc.trend(self.db),loggedIn=self.state=='in',release=release,
                     account=self.state,remembered=self.remembered,checked=self.checked,synced=self.last_sync,
                     syncNote=self.sync_note,friends=roster,recent=recent,presets=presets.list_all(self.db),
@@ -729,6 +737,7 @@ class Desktop:
         self.emit('jobsSaved')
 
     def check_release(self,manual=False):
+        if hasattr(self,'updater') and self.updater.locked:return
         if self.release_busy:return
         self.next_release_check=time.monotonic()+4*3600
         if self.offline:
@@ -747,14 +756,48 @@ class Desktop:
                 self.results.put(('release',manual,'无法保存更新状态，请检查数据目录'))
         threading.Thread(target=worker,name='sparkmate-updates',daemon=True).start()
 
+    def restart_blocker(self):
+        if self.login.visible or self.chat or self.session.applied:
+            return '请先完成登录或关闭聊天窗口，再安装并重启。'
+        if self.waiting or self.pending or self.active not in (None,'watch','probe','health'):
+            return '正在处理任务，请等任务结束后再安装。'
+        now=datetime.now()
+        for moment in (now,now+timedelta(minutes=1)):
+            if self.db.execute("""SELECT 1 FROM jobs j WHERE app='抖音' AND hm=?
+                AND mode IN ('自动发送','提醒') AND NOT EXISTS
+                (SELECT 1 FROM history h WHERE h.id=j.id AND h.day=?) LIMIT 1""",
+                (moment.strftime('%H:%M'),moment.date().isoformat())).fetchone():
+                return '有定时任务即将执行，请在任务结束后再安装。'
+        return ''
+
     def action(self,action,p):
+        if getattr(self,'updater',None) and self.updater.locked and action in (
+                'releaseSettings','releaseCheck','releaseIgnore'):
+            raise ValueError('请先完成或取消当前更新')
         if action=='ready':
             self.ready=True
             self.milestone('主界面已就绪')
             self.sent_assets.clear()
             self.publish()
+            if not getattr(self,'restart_checked',True):
+                self.restart_checked=True
+                notice=after_restart()
+                if notice:
+                    self.note(notice)
+                    self.log('系统运行',notice,step='版本更新')
         elif action=='chatRect':self.set_rect(p)
         elif action=='releaseCheck':self.check_release(True)
+        elif action=='releaseInstall':
+            if self.release_busy:raise ValueError('正在检查更新，请稍候')
+            self.updater.start(self.feed,p.get('version'))
+            self.changed=True
+        elif action=='releaseCancel':
+            self.updater.stop()
+            self.changed=True
+        elif action=='releaseApply':
+            self.feed.download_url(p.get('version'))
+            self.updater.apply(p.get('version'),self.restart_blocker())
+            self.changed=True
         elif action=='releaseSettings':
             self.feed.configure(p.get('url'),p.get('auto'))
             self.changed=True
@@ -848,10 +891,22 @@ class Desktop:
         self.note(reason)
 
     def finish(self,kind,data,error):
+        if kind in ('updateProgress','updateReady'):
+            self.updater.receive(kind,data,error)
+            self.changed=True
+            if kind=='updateReady':
+                state=self.updater.state
+                if state['phase']=='ready':self.note('新版已下载并通过校验')
+                if state['phase']=='error':self.note(state['error'])
+                self.log('系统运行','版本更新 · '+state['version'],step='下载安装包',
+                         status={'idle':'已取消','ready':'已完成','error':'失败'}[state['phase']],
+                         description=state['error'])
+            return
         if kind=='release':
             self.release_busy=False
             self.changed=True
             state=self.feed.snapshot()
+            if data and not error and not state['error']:self.manual_check=getattr(self,'manual_check',0)+1
             if error or state['error']:self.next_release_check=time.monotonic()+1800
             if data:self.note(error or state['error'] or state['status'])
             return
@@ -1040,6 +1095,10 @@ class Desktop:
             for _ in range(80):
                 if self.results.empty():break
                 self.finish(*self.results.get_nowait())
+            if getattr(self,'quit_after_download',False) and not self.updater.locked:
+                self.quit_after_download=False
+                self.close()
+                if self.closing:return
             for _ in range(48):
                 if self.shell.commands.empty():break
                 action,p=self.shell.commands.get_nowait()
@@ -1052,6 +1111,13 @@ class Desktop:
                 self.minute=minute
                 self.changed=True
             if self.ready:
+                if getattr(self,'updater',None) and self.updater.helper is not None:
+                    if self.updater.handoff(self.restart_blocker()):
+                        self.close(force=True)
+                        return
+                    self.changed=True
+                    self.publish()
+                    return
                 if stamp>=self.next_release_check and not self.release_busy:self.check_release()
                 if self.cache.loader.pending and stamp>=self.next_pixels:
                     self.next_pixels=stamp+.14
@@ -1081,6 +1147,14 @@ class Desktop:
         if not force and (self.active in ('send','test') or self.waiting):
             self.note('等待当前任务结束后再退出，可在设置中暂停未执行的任务')
             return
+        if getattr(self,'updater',None):
+            if not force and self.updater.helper is not None:return
+            self.updater.stop()
+            if not force and self.updater.locked:
+                self.quit_after_download=True
+                self.changed=True
+                self.note('正在取消更新并清理临时文件，完成后将自动退出')
+                return
         self.closing=True
         self.root.after_cancel(self.timer)
         self.cancel.set()
