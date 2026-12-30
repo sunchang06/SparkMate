@@ -85,6 +85,9 @@ class Desktop:
         self.state='unknown'
         self.checked=''
         self.remembered=bool(self.db.execute("SELECT 1 FROM remembered WHERE platform='抖音'").fetchone())
+        # Avoid loading the video feed before the first sign-in. Returning
+        # accounts retain the existing IM startup and cached-session path.
+        self.web.start_for_login=not self.remembered
         self.friends=[]
         self.recent=[]
         self.details={}
@@ -358,7 +361,7 @@ class Desktop:
                 dy.open(self.home)
                 self.web.request('logout_storage')
                 self.web.request('logout_cookies')
-                self.web.request('home')
+                self.web.request('signin')
             self.run('logout',logout)
         elif kind in ('manual','test'):
             job=svc.lookup(self.db,[p.get('id')])[0]
@@ -544,17 +547,24 @@ class Desktop:
         bound=bool(self.cache.key)
         deep=bound and self.state=='in' and not self.waiting and now>=self.next_deep
         refresh_friends=self.force_refresh or self.watch.friends_dirty or not 0<=time.time()-self.friends_stamp<FRIEND_TTL
-        need_entry=self.state=='unknown' and self.probe_attempts>=3
+        need_entry=self.state=='unknown' and self.probe_attempts>=3 and (self.remembered or now-self.started>12)
         if deep:self.watch.last_scan=now
         reset=self.login.needs_reset
         self.login.needs_reset=False
-        self.next_probe=now+(1.1 if signing else .55 if self.state=='unknown' else 5 if self.state!='in' else 18)
+        parked=signing and not self.login.ready
+        retry=parked and self.login.retry_requested
+        if retry:self.login.retry_requested=False
+        interval=(.18 if now-self.login.since<10 else .65) if parked else .7
+        self.next_probe=now+(interval if signing else .55 if self.state=='unknown' else 5 if self.state!='in' else 18)
         def inspect(dy):
             self.session.release(dy)
             dy.open(self.home)
             if reset:release_login(dy)
             if signing:
-                state=login_step(dy)
+                if retry:
+                    if not self.cancel.is_set():dy.host.request('home')
+                    return 'unknown',None,''
+                state=login_step(dy,parked)
                 return state,None,contact_cache.account_key(dy) if state=='in' else ''
             if not deep:
                 status,snap=probe(dy,need_entry,False,self.cancel.is_set)
@@ -571,17 +581,25 @@ class Desktop:
         if self.cancel.is_set():return
         self.checked=time.strftime('%H:%M:%S')
         if status in ('login_ready','login_wait'):
-            if self.login.visible:self.login.render(status)
+            if self.login.visible:
+                if status=='login_ready' and not self.login.ready:
+                    self.log('登录检测','抖音登录面板已显示',step='登录耗时',status='已完成',
+                             duration_ms=round((time.monotonic()-self.login.since)*1000))
+                self.login.render(status)
             else:self.login.needs_reset=True
             status='out'
+        elif self.login.visible and status=='unknown' and self.login.ready:
+            self.login.render('unknown')
         if status not in ('in','out'):status='unknown'
         previous=self.state
         self.state=status
         self.probe_attempts=self.probe_attempts+1 if status=='unknown' else 0
-        if status=='unknown' and self.probe_attempts>5:self.next_probe=time.monotonic()+5
+        if not self.login.visible and status=='unknown' and self.probe_attempts>5:
+            self.next_probe=time.monotonic()+5
         if status=='out':
-            if self.cache.key or previous!='out':self.cache.unbind()
-            self.clear_account()
+            if self.cache.key or previous!='out' or self.friends or self.recent or self.chat:
+                self.cache.unbind()
+                self.clear_account()
             self.sync_note='登录已失效，请重新登录' if self.remembered else '请登录抖音'
         elif status=='in':
             if self.login.visible:self.login.hide()

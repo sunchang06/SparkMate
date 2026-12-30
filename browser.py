@@ -3,6 +3,8 @@ from tkinter import TclError
 from ctypes.wintypes import RECT
 from pathlib import Path
 from native_chat import CHAT_SCALE
+HOME_URL = 'https://www.douyin.com/'
+SIGNIN_URL = HOME_URL + 'user/self'
 P=C.c_void_p
 W=C.c_wchar_p
 I=C.c_long
@@ -102,7 +104,7 @@ class Browser:
         self.navigate_initial()
     def navigate_initial(self):
         if self.mock:method(self.web,6,'<html><body>Local WebView</body></html>')
-        else:method(self.web,5,'https://www.douyin.com/')
+        else:method(self.web,5,SIGNIN_URL if getattr(self,'start_for_login',False) else HOME_URL)
     def poll(self,immediate=False):
         if self.closed:return
         if immediate and self.timer is not None:self.root.after_cancel(self.timer)
@@ -169,9 +171,9 @@ class Browser:
                 data={'text':arg} if cmd=='text' else dict(type='keyDown' if cmd=='enter' else 'keyUp',key='Enter',code='Enter',windowsVirtualKeyCode=13)
                 call(self.web,36,[W,W,P],name,json.dumps(data),cb)
             return
-        if cmd=='home':
+        if cmd in ('home','signin'):
             self._media_frame=''
-            method(self.web,5,'https://www.douyin.com/')
+            method(self.web,5,SIGNIN_URL if cmd=='signin' else HOME_URL)
         out.put('ok')
     def request(self,cmd,arg=''):
         if self.closed:raise RuntimeError('抖音窗口已关闭')
