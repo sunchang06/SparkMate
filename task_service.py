@@ -54,6 +54,11 @@ def content(job, prefs, today):
 def schedule(db, now=None):
     now = now or datetime.now()
     states = dict(db.execute('SELECT id,s FROM states WHERE day=?',(now.date().isoformat(),)))
+    # A manual send does not overwrite the reminder or cancel a future schedule.
+    manual = {row[0] for row in db.execute("""SELECT DISTINCT task FROM log_events
+        WHERE at>=? AND at<? AND kind='任务执行' AND step='任务结果' AND status='已发出'
+        AND json_extract(details,'$.trigger')='手动'""",
+        (now.date().isoformat(),(now.date()+timedelta(days=1)).isoformat()))}
     jobs, pref = [], options(db)
     for job in db.execute("SELECT * FROM jobs WHERE app='抖音' ORDER BY hm,name"):
         key,app,name,hm,raw,mode = job
@@ -65,7 +70,7 @@ def schedule(db, now=None):
             status = '预设异常'
         category = ('已暂停' if mode=='暂停' else '已完成' if status in DONE
                     else '需关注' if status in ATTENTION else '待执行')
-        jobs.append(dict(id=key,name=name,hm=hm,mode=mode,status=status,category=category,
+        jobs.append(dict(id=key,name=name,hm=hm,mode=mode,status=status,category=category,manualSent=key in manual,
                          preset=p['id'],title=p['title'],version=p['version'],items=p['items']))
     return jobs
 
@@ -110,7 +115,28 @@ def preset_for(db, key, catalog, version=None):
     return p
 
 
-def save_jobs(db,payload,roster,recent,catalog):
+def _reminders_to_reschedule(db,changes,now):
+    """Only today's confirmed reminders can become a new, future send."""
+    day=now.date().isoformat()
+    result=[]
+    for before,after in changes:
+        uid,_,_,when,_,mode=after
+        if (mode!='自动发送' or when<=now.strftime('%H:%M') or
+                (before[3],before[5])==(when,mode)):
+            continue
+        if not db.execute("""SELECT 1 FROM states JOIN history USING(id,day)
+              WHERE id=? AND day=? AND s='已提醒'""",(uid,day)).fetchone():
+            continue
+        # Manual attempts are journaled separately from the scheduled state.
+        if db.execute("""SELECT 1 FROM log_events WHERE task=? AND kind='任务执行'
+              AND at>=? AND status IN ('已发出','已提交','待核实','部分发出','已执行') LIMIT 1""",
+              (uid,day)).fetchone():
+            continue
+        result.append((uid,when))
+    return result
+
+
+def save_jobs(db,payload,roster,recent,catalog,*,confirm_today=None):
     ids=payload.get('ids',[])
     hm,mode=payload.get('hm'),payload.get('mode')
     if hm is not None and (not isinstance(hm,str) or not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]',hm)):
@@ -124,7 +150,25 @@ def save_jobs(db,payload,roster,recent,catalog):
         check_busy(db,jobs)
         if p and any(j[2]=='续火花' for j in jobs) and any(i['type']=='sticker' for i in p['items']):
             raise ValueError('好友与表情重名，请先设置唯一备注。')
-        changed=batch_edit.apply_batch(db,jobs,hm=hm,mode=mode,msg=msg)
+        approved=[]
+        if confirm_today:
+            preview=batch_edit.preview_batch(db,jobs,hm=hm,mode=mode,msg=msg)
+            stamp=datetime.now()
+            eligible=_reminders_to_reschedule(db,preview,stamp)
+            if eligible and confirm_today(eligible):approved=eligible
+        with batch_edit._snapshot(db):
+            changed=batch_edit.apply_batch(db,jobs,hm=hm,mode=mode,msg=msg)
+            if approved:
+                import logbook
+                now=datetime.now()
+                if now.date()!=stamp.date() or _reminders_to_reschedule(db,changed,now)!=approved:
+                    raise ValueError('任务状态或时间已变化，请重新选择发送时间')
+                for uid,when in approved:
+                    args=(uid,now.date().isoformat())
+                    db.execute("DELETE FROM states WHERE id=? AND day=? AND s='已提醒'",args)
+                    db.execute("DELETE FROM history WHERE id=? AND day=?",args)
+                    logbook.record(db,'任务管理','已确认今天按新时间自动发送',task=uid,
+                                   planned=when,status='已保存',step='调整今日计划')
         return [x[0][0] for x in changed]
     if not msg or not hm or not mode:raise ValueError('需要对象、时间、方式和已保存的消息预设')
     names=payload.get('names')

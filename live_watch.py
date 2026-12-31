@@ -18,6 +18,9 @@ class Timers:
     last_roster: float = 0
     last_scan: float = 0
     back_after: float = 0
+    return_name: str = ''
+    inbox_misses: int = 0
+    reload_after: float = 0
     picker_visible: bool = False
     friends_dirty: bool = False
     recent_dirty: bool = False
@@ -146,3 +149,57 @@ def sample(dy,epoch,peer=''):
 def ensure_sidebar(dy):
     """Only the normal inbox entry, never a conversation or a fallback reload."""
     return dy.evaluate(PROBE,True)
+
+
+# An IM drawer, contact picker or editor can all satisfy the general login
+# probe. They are not by themselves proof that any conversation rows loaded.
+INBOX_STATE = r"""act=>{
+ const visible=e=>!!e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&
+   !e.closest('[hidden],[inert],[aria-hidden=true],.StackLayoutStackLayoutV2stackLayerLeaving');
+ const all=(sel,root=document)=>[...root.querySelectorAll(sel)].filter(visible);
+ if(document.readyState!=='complete'||!navigator.onLine||document.fullscreenElement||
+    document.querySelector('[data-sm-view],[data-sm-view-pane]')||
+    all('.douyin_login_new_class,[class*=login-modal i],[data-e2e=login-button],[class*=captcha i],'+
+        '[role=dialog],.semi-modal,.GroupMangerCreateGroupModalbox,.componentsemojiemojiPanel,'+
+        'input:focus,textarea:focus,[contenteditable=true]:focus').length)return 'protected';
+ if(all('.StackLayoutpagespageRoot,.StackLayoutStackChatHeadertitle').length)return 'chat';
+ if(all('.conversationConversationItemtitle,[data-e2e=conversation-title],.conversation-list .nickname').length)
+    return 'ready';
+ if(document.querySelector('.imContainer [contenteditable=true],.imContainer textarea,'+
+     '[data-attachment-id],[data-reply-to],[data-quote-id],[data-upload-state=uploading]')||
+    [...document.querySelectorAll('textarea,input:not([type=hidden]),[contenteditable=true]')].some(el=>
+      (el.value??el.textContent??'').trim()||el.querySelector('img,video,audio,[data-mention]')))return 'protected';
+ const tabs=all('.imContainer [role=tab],.imContainer [class*=tabItem i]').filter(el=>
+   /^(会话|消息|最近聊天|最近会话)$/.test(el.innerText.trim())&&
+   !el.closest('[data-message-server-id],.conversationConversationItemwrapper'));
+ if(act&&tabs.length===1&&tabs[0].getAttribute('aria-selected')!=='true'){
+   tabs[0].click();return 'opening';
+ }
+ return 'idle';
+}"""
+
+
+def recover_inbox(dy,name,cancel,*,reload=False):
+    """Repair the unoccupied IM view without selecting anyone or submitting input."""
+    if cancel() or getattr(dy.host,'chat_mode',False):return 'protected'
+    state=dy.evaluate(INBOX_STATE,True)
+    if cancel():return 'protected'
+    if state=='chat':
+        if not name or not back_to_list(dy,name):return 'protected'
+        # A compact drawer in a hidden WebView may not finish its exit animation.
+        from embedded import SCRIPT
+        from friends import interrupted
+        for _ in range(10):
+            if interrupted(.09,cancel):return 'protected'
+            if dy.evaluate(SCRIPT,'backDone',name) is True:break
+        return 'opening'
+    if state in ('ready','protected'):return state
+    if reload and dy.evaluate(INBOX_STATE,False)=='idle' and not cancel():
+        dy.host.request('home')
+        dy.host._inbox_started=False
+        dy.host._inbox_seen=False
+        dy.host._startup_reload=True
+        dy.host._recent_offsets={}
+        return 'reloading'
+    if state=='idle' and not cancel():ensure_sidebar(dy)
+    return 'opening'

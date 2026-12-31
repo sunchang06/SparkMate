@@ -12,7 +12,7 @@ from tkinter import filedialog, messagebox
 from uuid import uuid4
 
 from accounts import probe
-from friends import Friends
+from friends import Friends, Snapshot
 from local_cache import LocalCache, FRIEND_TTL, RECENT_TTL
 import live_watch
 from group_photos import GroupPhotos
@@ -22,7 +22,7 @@ import chat_capture
 import chat_store
 import contact_cache
 import sticker_media
-from browser import Browser
+from video_view import ChatBrowser as Browser, VideoWindow
 from embedded import Embedded, BeforeSendError, SCRIPT
 from login_view import LoginWindow, login_step, release_login
 from main import due, options, DRAFT_WAIT_SECONDS
@@ -72,6 +72,7 @@ class Desktop:
         self.native=tk.Frame(root,bg='#f7f8fa')
         self.login=LoginWindow(root,self.recheck)
         self.web=Browser(self.login.frame,self.home/'WebView2',mock=offline)
+        self.video=None
         self.shell=Shell(self.shellframe,self.home/'Interface')
         self.ready=False
         self.closing=False
@@ -191,6 +192,7 @@ class Desktop:
         self.begin(kind,payload)
 
     def park(self):
+        self.dismiss_video()
         if self.web.chat_mode:
             self.shellframe.focus_set()
             self.native.place(x=self.root.winfo_width()+4,y=0)
@@ -206,7 +208,27 @@ class Desktop:
         self.native.place(x=x,y=y,width=w,height=h)
         self.native.lift()
 
+    def dismiss_video(self):
+        if getattr(self,'video',None):self.video.hide()
+        if hasattr(self.web,'pending_video'):self.web.pending_video=''
+
+    def show_pending_video(self):
+        url=getattr(self.web,'pending_video','')
+        if not url:return
+        self.web.pending_video=''
+        if (not self.chat or self.stowed or not self.session_ready or not self.web.chat_mode
+                or self.state!='in' or self.pending or self.active not in (None,'health')):return
+        if url=='unavailable':
+            self.note('这条视频暂时无法播放，未获取到有效的作品地址')
+            return
+        try:
+            if self.video is None:self.video=VideoWindow(self.root,self.home/'WebView2')
+            self.video.show(url)
+        except (OSError,RuntimeError,ValueError,tk.TclError):
+            self.note('暂时无法打开视频，请重试')
+
     def detach(self):
+        self.dismiss_video()
         self.native.place_forget()
         if self.web.chat_mode:
             self.web.chat_mode=False
@@ -448,7 +470,8 @@ class Desktop:
         if picker:w.picker=now+25
         roster=now>=w.roster and bool(self.friends_stamp)
         ensure=now>=w.inbox
-        back=bool(name and not w.picker_visible and w.back_after and now>=w.back_after)
+        return_name=w.return_name or name
+        back=bool(return_name and not w.picker_visible and w.back_after and now>=w.back_after)
         def poll(dy):
             change=live_watch.sample(dy,epoch)
             if not change or change.get('login'):return epoch,change
@@ -467,7 +490,7 @@ class Desktop:
                             change['catalog']=source
                 except RuntimeError:pass
             elif back:
-                change['back']=live_watch.back_to_list(dy,name)
+                change['back']=live_watch.back_to_list(dy,return_name)
             elif change.get('sidebar') and roster:
                 change['rosterChecked']=True
                 change['rosterChanged']=quick_friends.check(dy,self.friends,self.cancel.is_set,epoch)
@@ -485,7 +508,12 @@ class Desktop:
             return
         if change.get('sidebar'):w.inbox=now+4
         elif 'entered' in change:w.inbox=now+(10 if change['entered']=='opening' else 25)
-        if 'back' in change:w.back_after=0
+        if 'back' in change:
+            if change['back'] or change.get('sidebar') and change.get('idle'):
+                w.back_after=0
+                w.return_name=''
+                if w.inbox_misses:self.next_probe=self.next_deep=0
+            else:w.back_after=now+12
         if change.get('rosterChecked'):
             w.last_roster=now
             w.roster=now+60
@@ -557,6 +585,8 @@ class Desktop:
         refresh_friends=self.force_refresh or self.watch.friends_dirty or not 0<=time.time()-self.friends_stamp<FRIEND_TTL
         need_entry=self.state=='unknown' and self.probe_attempts>=3 and (self.remembered or now-self.started>12)
         if deep:self.watch.last_scan=now
+        return_name=self.watch.return_name or self.last_chat
+        allow_reload=self.watch.inbox_misses>=1 and now>=self.watch.reload_after
         reset=self.login.needs_reset
         self.login.needs_reset=False
         parked=signing and not self.login.ready
@@ -582,6 +612,12 @@ class Desktop:
             dy.publish_recent=lambda rows:self.results.put(('early',rows,None))
             status,snap=probe(dy,True,True,self.cancel.is_set,lambda rows:self.results.put(('progress',rows,None)),
                               refresh_friends=refresh_friends)
+            if (status=='in' and (snap is None or snap.recent_issue) and not self.cancel.is_set()
+                    and not self.watch.picker_visible):
+                if snap is None:snap=Snapshot([],recent_issue='正在重新连接私信列表')
+                try:
+                    snap.recovery=live_watch.recover_inbox(dy,return_name,self.cancel.is_set,reload=allow_reload)
+                except RuntimeError:snap.recovery='retry'
             return status,snap,identity
         self.run('probe',inspect)
 
@@ -630,6 +666,9 @@ class Desktop:
                     self.merge_photos()
                     self.recent_stamp=time.time()
                     self.watch.recent_dirty=False
+                    self.watch.inbox_misses=0
+                else:
+                    self.watch.inbox_misses+=1
                 self.force_refresh=False
                 self.cache.save_contacts(self.friends,self.recent,self.details,self.friends_stamp,self.recent_stamp)
                 cached,_=self.cache.contacts()
@@ -637,12 +676,22 @@ class Desktop:
                     self.friends=cached.friends
                     for name,row in cached.details.items():
                         if row.get('avatar'):self.details.setdefault(name,{})['avatar']=row['avatar']
-                self.last_sync=self.checked
+                if not snap.recent_issue:self.last_sync=self.checked
                 self.sync_note=snap.recent_issue or snap.issue or (getattr(friends,'reason','') if friends is not None else '') or '同步完成'
                 self.plan_sync()
-                if self.sync_note!='同步完成':self.next_deep=time.monotonic()+45
+                if snap.recent_issue:
+                    recovery=getattr(snap,'recovery','retry')
+                    now=time.monotonic()
+                    if recovery=='reloading':self.watch.reload_after=now+300
+                    delay=3 if self.watch.inbox_misses<=2 or recovery=='reloading' else min(90,10*self.watch.inbox_misses)
+                    self.next_deep=now+delay
+                    self.next_probe=min(self.next_probe,self.next_deep)
+                    self.sync_note=('正在恢复会话 · 暂用缓存' if self.recent else '正在恢复私信列表')
+                    if recovery=='protected':self.sync_note='会话同步暂缓 · 请检查草稿或弹窗'
+                elif self.sync_note!='同步完成':self.next_deep=time.monotonic()+45
                 self.log('好友同步',f'好友 {len(self.friends)} 人，最近会话 {len(self.recent)} 个',
-                         status='已完成' if self.sync_note=='同步完成' else '需关注',description=self.sync_note)
+                         status='已完成' if self.sync_note=='同步完成' else '需关注',description=self.sync_note,
+                         recovery=getattr(snap,'recovery',''),attempt=self.watch.inbox_misses)
                 if self.sync_note=='同步完成':self.milestone('已完成首次后台同步')
             elif previous!='in':
                 if self.force_refresh:self.next_deep=0
@@ -723,7 +772,12 @@ class Desktop:
                     self.log('任务管理','已删除任务',task=j[0],name=j[2],planned=j[3],status='已完成')
             self.note(f'已删除 {len(jobs)} 项任务')
         else:
-            changed=svc.save_jobs(self.db,p,self.friends,self.recent,self.catalog)
+            def confirm_today(rows):
+                times='、'.join(sorted({when for _,when in rows}))
+                return self.confirm('今天也按新时间发送吗？',
+                    f'其中 {len(rows)} 项今天已提醒过。是否在今天 {times} 自动发送？\n\n'
+                    '选择“是”会安排今天的发送。选择“否”只保存新计划，从明天开始执行。')
+            changed=svc.save_jobs(self.db,p,self.friends,self.recent,self.catalog,confirm_today=confirm_today)
             verb='更新' if jobs else '创建'
             batch=uuid4().hex[:12]
             for j in svc.lookup(self.db,changed):
@@ -974,6 +1028,7 @@ class Desktop:
                 self.detach()
             elif error:
                 self.detach()
+                if '会话列表' in error or '最近会话' in error:self.recheck()
                 self.emit('chatFailed',error)
                 self.log('系统运行','打开会话失败',status='失败',description=error)
             else:
@@ -984,6 +1039,7 @@ class Desktop:
                     self.note(notice[0])
                 self.session_ready=True
                 self.last_chat=name
+                self.watch.return_name=''
                 self.next_capture=0
                 self.watch.streak=0
                 self.watch.back_after=0
@@ -1011,6 +1067,8 @@ class Desktop:
             if data:
                 name,source=data
                 self.last_chat=name
+                self.watch.return_name=name
+                self.watch.back_after=time.monotonic()+4
             else:source={'items':[],'complete':False,'error':error}
             self.cache.start_catalog(source,self.catalog,None if self.offline else self.web)
             source['updated']=time.strftime('%H:%M:%S') if not source.get('error') else self.catalog.get('updated','')
@@ -1028,6 +1086,9 @@ class Desktop:
             self.next_probe=time.monotonic()+2
         elif kind in ('send','test'):
             job,props,test,started=self.running_job
+            if not self.session.applied:
+                self.watch.return_name=job[2]
+                self.watch.back_after=time.monotonic()+4
             status,desc,messages=data or ('定位失败' if test else '未发出',error,[])
             if (error and error.startswith('私信正在编辑') and props['trigger']=='定时' and
                     time.monotonic()-self.queue_time<DRAFT_WAIT_SECONDS):
@@ -1037,6 +1098,7 @@ class Desktop:
                 self.attach()
                 return
             if props['trigger']=='定时':self.mark(job,status,self.queue_day)
+            if status in ('未发出','定位失败') and '会话' in (desc or ''):self.next_deep=0
             self.log('任务执行',job[2]+' · '+status,**props,status=status,description=desc,
                      step='定位结果' if test else '任务结果',messages=messages,duration_ms=round((time.monotonic()-started)*1000))
             if props['trigger']!='定时' or status!='已发出':self.note(job[2]+' · '+status+' · '+desc)
@@ -1133,6 +1195,7 @@ class Desktop:
                     try:self.begin(op,p)
                     except (RuntimeError,ValueError) as exc:self.failure(op,exc)
                 if not self.waiting or self.login.visible or self.login.needs_reset or self.state!='in':self.monitor(stamp)
+                self.show_pending_video()
                 if self.changed:self.publish()
         except Exception as exc:
             if not self.logged_error:
@@ -1160,6 +1223,7 @@ class Desktop:
         self.cancel.set()
         self.group_photos.close()
         self.cache.close()
+        if getattr(self,'video',None):self.video.close()
         self.web.close()
         self.shell.close()
         self.core.close()

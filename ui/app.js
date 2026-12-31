@@ -13,7 +13,9 @@
   const normalize=v=>String(v||'').trim().toLocaleLowerCase();
   const byID=id=>data.jobs.find(j=>j.id===id);
   const taskName=n=>data.jobs.filter(j=>j.name===n);
-  const tabNames=['全部任务','待执行','已完成','需关注','已暂停'];
+  const tabNames=['全部任务','待执行','已发出','已提醒','需关注','已暂停'];
+  const inTab=(j,tab)=>tab==='全部任务'||j.category===tab||j.status===tab||(tab==='已发出'&&j.manualSent);
+  const reminderOnly=j=>j.mode==='自动发送'&&j.status==='已提醒';
   const options=(arr,current)=>arr.map(([id,label,disabled])=>`<option value="${esc(id)}" ${id===current?'selected':''} ${disabled?'disabled':''}>${esc(label)}</option>`).join('');
   const busy=j=>['执行中','排队中'].includes(j.status);
   const selected=()=>data.jobs.filter(j=>picked.has(j.id));
@@ -78,7 +80,7 @@
   }
   function matching(){
     const q=normalize(query);
-    return data.jobs.filter(j=>(filter==='全部任务'||j.category===filter)&&(!method||j.mode===method)&&
+    return data.jobs.filter(j=>inTab(j,filter)&&(!method||j.mode===method)&&
       (!q||normalize([j.name,j.title,j.hm,j.status,...j.items.map(itemName)].join(' ')).includes(q)))
       .sort((a,b)=>(asc?1:-1)*a.hm.localeCompare(b.hm));
   }
@@ -102,13 +104,13 @@
         <div><span class="timeval">${esc(j.hm)}</span>${narrow?`<div class="mode submode">${j.mode}</div>`:''}</div>
         ${command('detail',`<span class="presetname">${esc(j.title)}</span><span class="presetcount ${bad?'hot':''}">${bad?'不可用':j.items.length+' 条消息'}</span>`,'presetrow',summary||'查看任务详情',j.id)}
         ${narrow?'':`<div class="mode">${j.mode==='提醒'?I('bell',14):j.mode==='暂停'?I('stop',14):I('bolt',14)}${j.mode}</div>`}
-        <span class="badge ${j.category==='已完成'?'done':j.category==='需关注'?'need':'wait'}">${esc(j.status==='等待'?'待执行':j.status)}</span>
+        <div class="task-result"><span class="badge ${j.status==='已提醒'?'reminded':j.status==='已发出'?'done':j.category==='需关注'?'need':'wait'}">${esc(j.status==='等待'?'待执行':j.status)}</span>${j.manualSent?'<small>已手动发出</small>':reminderOnly(j)?'<small>今日未自动发送</small>':''}</div>
         <div class="oper">${tool('talk','chat','查看会话',j.name)}${narrow?'':tool('edit','edit','编辑任务',j.id,busy(j))+tool('detail','more','任务详情与发送',j.id)}</div>
       </div>`;
     }).join('');
     const noData=data.jobs.length===0;
     return `<section class="panel tpanel ${narrow?'narrow':''}">
-      <div class="tools"><div class="filters">${tabNames.map(t=>command('filter',`${t} <span class="count">${data.jobs.filter(j=>t==='全部任务'||j.category===t).length}</span>`,'filter '+(filter===t?'on':''),'',t)).join('')}</div>
+      <div class="tools"><div class="filters">${tabNames.map(t=>command('filter',`${t} <span class="count">${data.jobs.filter(j=>inTab(j,t)).length}</span>`,'filter '+(filter===t?'on':''),'',t)).join('')}</div>
       <div class="quick"><label class="searchbar">${I('search',16)}<input type="search" id="q" value="${esc(query)}" placeholder="搜索好友或预设"></label>
       <label class="btn">${I('sliders',15)}<select id="method" aria-label="筛选执行方式">${options([['','全部方式'],['提醒','提醒'],['自动发送','自动发送'],['暂停','暂停']],method)}</select></label></div></div>
       <div class="tgrid tablehead">${check('all','',count>0,count!==valid.length,!valid.length)}<span>好友</span>${narrow?'':'<span>火花状态</span>'}
@@ -185,7 +187,7 @@
     return {invalid,count:changes.length,html:`<div class="spread"><b>修改预览</b><small>${changes.length} 项变更</small></div>
       <div class="example">${changes.join('')||'<span class="muted">勾选要修改的字段，预览任务的变化</span>'}</div>
       ${p&&e.set.has('preset')?`<div class="groupPreview">${p.items.map((item,i)=>`<div>${i+1}　${esc(itemName(item))}</div>`).join('')}</div>`:''}
-      <small class="inline g6">${I('info',14)}已触发的任务不会因改时间而重复执行。</small>`};
+      <small class="inline g6">${I('info',14)}已发送的任务不会重复执行。已提醒的任务改为稍后自动发送时，会另行确认。</small>`};
   }
   function editor(){
     const e=editing, rows=e.ids.map(byID).filter(Boolean);
@@ -244,6 +246,7 @@
     if(!j)return;
     const bad=presetUnavailable(j,data.catalog);
     dialog('任务详情',`<div class="inline g12">${avatar(j.name,43)}<div class="grow"><b>${esc(j.name)}</b><div class="sub">${esc(j.hm)} 每天 · ${esc(j.mode)} · ${esc(j.status)}</div></div>${streak(j.name)}</div>
+      ${reminderOnly(j)?'<p class="sub">今天已按原计划提醒，未自动发送。新的自动发送计划从明天起生效。</p>':''}
       <div class="ruleline"></div><div class="spread"><b>${esc(j.title)}</b><small>${j.items.length} 条消息 ${bad?' · 不可用':''}</small></div>
       <div class="example">${j.items.map((m,i)=>`<div class="item-line"><small>${i+1}</small>${esc(itemName(m))}</div>`).join('')}</div>
       <div class="spread">${command('talk',I('chat',15)+'查看会话','bare hot','',j.name)}${command('test','测试定位（不发送）','bare','',j.id,busy(j))}</div>`,

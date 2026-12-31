@@ -8,7 +8,7 @@ import threading
 from urllib.parse import urlsplit
 from urllib.request import Request, HTTPRedirectHandler, build_opener
 
-VERSION = '1.1.0'
+VERSION = '1.1.1'
 DEFAULT_SOURCE = 'https://sunchang06.github.io/SparkMate/feed.json'
 BUNDLED = Path(__file__).resolve().parent/'docs'/'feed.json'
 LIMIT = 128 * 1024

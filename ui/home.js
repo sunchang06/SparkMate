@@ -57,16 +57,21 @@
   }
 
   function metrics(jobs,groups) {
-    const done=jobs.filter(j=>j.category==='已完成');
+    const sent=jobs.filter(j=>j.status==='已发出'||j.manualSent);
+    const manual=sent.filter(j=>j.manualSent).length;
+    const scheduled=sent.filter(j=>j.status==='已发出').length;
+    const reminded=jobs.filter(j=>j.status==='已提醒');
+    // A completed reminder stays a reminder after a change to tomorrow's mode.
+    const automatic=jobs.filter(j=>j.status==='已发出'||(j.mode==='自动发送'&&j.status!=='已提醒'));
     const pending=jobs.filter(j=>j.category==='待执行');
     const needs=jobs.filter(j=>j.category==='需关注');
     const next=groups.find(([,rows])=>rows.some(r=>r.status==='等待'));
     const active=jobs.some(j=>['排队中','执行中'].includes(j.status));
     const sub=next?'下次执行　'+next[0]:active?'当前批次执行中':jobs.length?'今日暂无后续安排':'尚未安排任务';
-    const percentage=jobs.length?Math.round(100*done.length/jobs.length):0;
+    const percentage=automatic.length?Math.floor(100*scheduled/automatic.length):0;
     const ring='<div class="h-ring"><svg viewBox="0 0 106 106" fill="none" stroke="white" stroke-width="8" aria-hidden="true">'+
       '<circle opacity=".25" cx="53" cy="53" r="46"/>'+(percentage?'<circle cx="53" cy="53" r="46" transform="rotate(-90 53 53)" pathLength="100" stroke-dasharray="'+
-      percentage+' 100" stroke-linecap="round"/>':'')+'</svg><div><b>'+(jobs.length?percentage+'%':'—')+'</b><small>完成率</small></div></div>';
+      percentage+' 100" stroke-linecap="round"/>':'')+'</svg><div><b>'+(automatic.length?scheduled+'/'+automatic.length:'—')+'</b><small>'+(automatic.length?'自动发出':reminded.length&&reminded.length===jobs.length?'定时仅提醒':'无自动任务')+'</small></div></div>';
     const card=(label,items,cl,symbol,note)=>button('tasks',
       '<span class="cap"><span class="lead center '+cl+'">'+icon(symbol,18)+'</span>'+label+'</span><span class="num">'+items.length+
       '</span><small title="'+E(note)+'">'+E(note)+'</small><span class="corner">'+icon('right',15)+'</span>',
@@ -78,7 +83,8 @@
     };
     return button('tasks',watermark+'<div class="h-primary-text"><div class="h-cap">今日任务</div><div class="h-number num">'+
       jobs.length+'<span>项</span></div><div class="h-next">'+E(sub)+'</div></div>'+ring,'h-primary')+
-      card('已完成',done,'green','done',breakdown(done,'status','暂无已完成任务'))+
+      card('已发出',sent,'green','done',sent.length?[scheduled?'自动 '+scheduled:'',manual?'手动 '+manual:''].filter(Boolean).join(' · '):'暂无发送记录')+
+      card('已提醒',reminded,'purple','bell',reminded.length?'定时提醒已触发':'暂无提醒记录')+
       card('待执行',pending,'blue','clock',breakdown(pending,'mode','暂无待执行任务'))+
       card('需关注',needs,'amber','alert',breakdown(needs,'status','暂无异常'));
   }
@@ -167,11 +173,13 @@
       const warn=rows.filter(j=>j.category==='需关注');
       const busy=rows.find(j=>['排队中','执行中'].includes(j.status));
       const done=rows.every(j=>j.category==='已完成');
+      const reminded=rows.filter(j=>j.status==='已提醒').length;
       const title=warn.length?(warn.every(x=>x.status===warn[0].status)?warn[0].status:'需关注'):
-        busy?busy.status:done?'已完成':'待执行';
-      const status=warn.length?'warn':busy?'now':done?'done':i===next?'next':'wait';
+        busy?busy.status:!done?'待执行':reminded===rows.length?'仅提醒':
+        reminded?'含 '+reminded+' 项提醒':rows.every(j=>j.status==='已发出')?'已发出':'已执行';
+      const status=warn.length?'warn':busy?'now':done?(reminded===rows.length?'reminded':'done'):i===next?'next':'wait';
       return button('time','<b>'+E(hm)+(i===next?'<span class="next-label">下一批</span>':'')+
-        '</b><i class="mini">'+(done?icon('check',12):warn.length?'!':'')+'</i><small>'+rows.length+
+        '</b><i class="mini">'+(status==='reminded'?icon('bell',11):done?icon('check',12):warn.length?'!':'')+'</i><small>'+rows.length+
         ' 项任务 <span class="divider">·</span><span>'+E(title)+'</span></small>','h-point '+status,
         'data-hm="'+E(hm)+'" aria-label="查看 '+E(hm)+' 的 '+rows.length+' 项任务"');
     }).join('');
@@ -206,7 +214,7 @@
         '<div class="watch" role="timer"></div><div class="cal"></div></div><div class="sm-account h-card"></div></div>'+
         '<div class="rel-bar" hidden></div><div class="h-hero"></div><div class="h-plots"><section class="h-card h-chart"></section>'+
         '<section class="h-card h-ratio"></section></div><section class="h-card h-schedule"></section>'+
-        '<p class="h-meta">'+icon('info',14)+'已完成包含已发出和已提醒的任务，消息送达情况以抖音会话为准。</p></div>';
+        '<p class="h-meta">'+icon('info',14)+'这里只统计定时任务。提醒不会发送消息，手动发送结果请查看运行日志。</p></div>';
       root=page.querySelector('.sm-home');
       root.onclick=action;
       clock(root);

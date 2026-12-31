@@ -1,11 +1,12 @@
 """Isolate the verified, live Douyin conversation in its original WebView.
 
-No message HTML, text, asset URLs or screenshots are copied out. Only boolean
-health and layout information are returned to the desktop app.
+No message HTML, text, media bytes or screenshots are copied out. A user
+opening a shared video may forward its public work address to the player.
 """
 import time
 from embedded import BeforeSendError, SCRIPT
 from group_title import MATCH
+from shared_video import VIDEO_HOOK
 
 # The WebView retains a desktop-width viewport. Only its left part is visible
 # in the clipped Tk host. The percentage matches Browser.CHAT_SCALE.
@@ -154,9 +155,11 @@ MOUNT = r"""(name,widthPercent) => {
  // The session can lose its verified pane before Tk receives its next health
  // result. Block actions only in that stale state, never intercept typing,
  // composition, paste, Escape, Enter, or a send button in a healthy chat.
+ __VIDEO_HOOK__
  const guarded=['pointerdown','mousedown','click','auxclick','keydown','keyup','beforeinput','submit','paste','drop'];
  const guard=ev=>{
    if(state.status==='ready'&&matches()&&live(title)&&live(pane)&&pane.contains(title)){
+     if(videoClick(ev))return;
      // The original drawer's back button would show the unmasked sidebar
      // inside the clipped host. Return to the app's inbox instead.
      const back=ev.target.closest?.('.StackLayoutStackTitleBarbackBtn,.StackLayoutStackTitleBarcloseBtn,[data-e2e=chat-back]');
@@ -183,6 +186,7 @@ MOUNT = r"""(name,widthPercent) => {
  });
  state.check=check;
  state.release=()=>{
+   for(const restore of restoreVideo)restore();
    window[Symbol.for('sparkmate.deltaWatch')]?.stop?.();
    obs.disconnect();
    for(const type of edits)window.removeEventListener(type,activity,true);
@@ -224,7 +228,7 @@ MOUNT = r"""(name,widthPercent) => {
    list.scrollTop=getComputedStyle(list).flexDirection==='column-reverse'?0:list.scrollHeight;
    return check();
  } catch(e){state.release();return 'pending';}
-}""".replace('__GROUP_MATCH__',MATCH)
+}""".replace('__GROUP_MATCH__',MATCH).replace('__VIDEO_HOOK__',VIDEO_HOOK)
 
 STATE = """() => window[Symbol.for('sparkmate.liveChat')]?.check() || 'changed'"""
 CAN_YIELD = """() => window[Symbol.for('sparkmate.liveChat')]?.canYield() === true &&

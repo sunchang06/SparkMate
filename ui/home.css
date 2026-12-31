@@ -33,7 +33,7 @@
 .sm-account .sync-note{min-width:0;text-align:right;color:#737d8a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* Today, including only enabled schedules. */
-.sm-home .h-hero{display:grid;grid-template-columns:1.67fr repeat(3,minmax(0,1fr));gap:16px}
+.sm-home .h-hero{display:grid;grid-template-columns:minmax(244px,1.87fr) repeat(4,minmax(0,1fr));gap:15px}
 .sm-home .h-primary,.sm-home .metric{display:flex;transition:box-shadow .2s,transform .2s;position:relative;min-width:0;text-align:left}
 .sm-home .h-primary{height:clamp(120px,18vh,161px);border-radius:17px;overflow:hidden;background:#fa582d;color:white;align-items:center;justify-content:space-between;padding:0 25px;isolation:isolate}
 .sm-home .h-primary:before{content:'';position:absolute;inset:0;background:linear-gradient(116deg,#ff6f3c00 45%,#ff936440);z-index:-1}
@@ -56,6 +56,7 @@
 .sm-home .metric .num{font-size:36px;line-height:1.38;letter-spacing:-.03em}
 .sm-home .metric .lead{width:32px;height:32px;border-radius:10px}
 .sm-home .metric .green{background:#e3f7ef;color:#119462}
+.sm-home .metric .purple{background:#f1edff;color:#7461bd}
 .sm-home .metric .blue{background:#eaf1ff;color:#426ac8}
 .sm-home .metric .amber{background:#fff0dc;color:#c47714}
 .sm-home .metric .corner{position:absolute;right:17px;top:calc(50% - 43px);color:#a7adb7}
@@ -100,6 +101,8 @@
 .sm-home .h-point .divider{color:#bec3cb}
 .sm-home .h-point .mini{display:grid;place-items:center;width:14px;height:14px;border-radius:50%;background:#e1e5eb;color:white;font:700 11px/14px 'Segoe UI',sans-serif}
 .sm-home .h-point.done .mini{background:#13ae7c}
+.sm-home .h-point.reminded .mini{background:#8472c8}
+.sm-home .h-point.reminded small span:last-child{color:#6c57b2}
 .sm-home .h-point.warn .mini{background:#eca137}
 .sm-home .h-point.warn small span:last-child{color:#b6761b}
 .sm-home .h-point.next .mini,.sm-home .h-point.now .mini{background:#fff;border:3.5px solid var(--orange);box-shadow:0 0 0 4px #ffefea}
@@ -149,7 +152,8 @@
   .sm-settings .pref-grid{gap:14px}
 }
 @container (max-width:780px){
-  .sm-home .h-hero{grid-template-columns:minmax(213px,1.55fr) repeat(3,minmax(0,1fr))}
+  .sm-home .h-hero{grid-template-columns:minmax(211px,1.9fr) repeat(4,minmax(0,1fr));gap:9px}
+  .sm-home .metric{padding-inline:10px}
   .sm-home .metric .corner{display:none}
   .sm-home .h-mast .watch{font-size:56px}
   .sm-home .h-mast .cal{font-size:12px}
@@ -166,7 +170,7 @@
 @container (max-width:650px){
   .sm-home .h-mast{height:auto;align-items:stretch;flex-direction:column;padding:16px 0;gap:15px}
   .sm-home .sm-account{width:100%}
-  .sm-home .h-hero{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sm-home .h-hero{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sm-home .h-primary{grid-column:1/-1}
   .sm-home .metric{padding:13px 11px}
   .sm-home .h-plots,.sm-settings .pref-grid{grid-template-columns:1fr}
